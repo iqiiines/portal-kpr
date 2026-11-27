@@ -1,5 +1,5 @@
 // Naikkan versi ini setiap kali ada file yang diubah.
-const CACHE = 'portal-kpr-v2';
+const CACHE = 'portal-kpr-v3';
 const SHELL = ['/', 'manifest.json', 'pk_group.png', '42_90.png', 'icon-192.png', 'icon-512.png'];
 const CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',

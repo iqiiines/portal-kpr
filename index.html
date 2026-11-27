@@ -92,30 +92,23 @@ a { color: #2563eb; }
       <button class="green small" id="excel">Excel</button><button class="red small" id="pdf">PDF</button><button class="gray small" id="print" data-i18n="print"></button>
     </div>
   </div>
+  <div class="row no-print" style="margin-bottom:8px"><button class="small" id="refresh" data-i18n="refresh"></button><span class="muted" id="sync"></span></div>
   <div class="card" id="list"></div>
 </section>
 
 <section id="view-data" class="hidden">
-  <div class="card">
-    <h3 data-i18n="backup_title"></h3>
-    <p class="muted" data-i18n="backup_desc"></p>
-    <p class="muted" id="lastBackup"></p>
-    <button class="wide green" id="backup" data-i18n="backup_btn"></button>
-    <label for="restore" data-i18n="restore"></label><input type="file" id="restore" accept=".json,application/json">
-  </div>
-  <form class="card" id="cloud">
-    <h3 data-i18n="cloud_title"></h3>
-    <p class="muted" data-i18n="cloud_desc"></p>
-    <label for="cEmail">Email</label><input type="email" id="cEmail" required autocomplete="username">
-    <label for="cPass">Password</label><input type="password" id="cPass" required autocomplete="current-password">
-    <label for="cCode" data-i18n="code2fa"></label><input id="cCode" inputmode="numeric" maxlength="6">
-    <button class="wide" id="cBtn" data-i18n="cloud_btn"></button>
-    <p id="cStatus" class="muted" role="status"></p>
+  <form class="card" id="settings">
+    <h3 data-i18n="set_title"></h3>
+    <label for="apiUrl">URL Web App Apps Script</label><input type="url" id="apiUrl" required placeholder="https://script.google.com/macros/s/.../exec">
+    <label for="apiKey" data-i18n="key"></label><input type="password" id="apiKey" required>
+    <button class="wide" data-i18n="connect"></button>
+    <p id="setStatus" class="muted" role="status"></p>
   </form>
   <div class="card">
-    <h3 data-i18n="xlsx_title"></h3>
-    <p class="muted" data-i18n="xlsx_desc"></p>
-    <input type="file" id="xlsxFile" accept=".xlsx">
+    <h3 data-i18n="imp_title"></h3>
+    <p class="muted" data-i18n="imp_desc"></p>
+    <input type="file" id="restore" accept=".json,application/json">
+    <p id="impStatus" class="muted" role="status"></p>
   </div>
 </section>
 </main>
@@ -127,7 +120,7 @@ a { color: #2563eb; }
     <label for="eMethod" data-i18n="method"></label><select id="eMethod"><option>ATM Transfer</option><option>Mobile Banking</option><option>Auto-Debit</option></select>
     <label for="eAmount" data-i18n="amount"></label><input type="number" id="eAmount" min="1" required>
     <label for="eProof" data-i18n="replace_proof"></label><input type="file" id="eProof" accept="image/*">
-    <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="gray" id="eCancel" data-i18n="cancel"></button><button data-i18n="save"></button></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="gray" id="eCancel" data-i18n="cancel"></button><button id="eSave" data-i18n="save"></button></div>
   </form>
 </dialog>
 <dialog id="proofDlg">
@@ -145,18 +138,18 @@ const JADWAL_CICILAN = [
 ];
 
 const T = {
-  id: { nav_input:'Input', nav_history:'Riwayat', nav_data:'Data', type:'Tipe', bank_title:'Rekening Penerima', code:'Kode', acc:'No Rek', name:'Nama',
+  id: { set_title:'Koneksi Google Sheets', key:'Kunci akses', connect:'Simpan & Tes Koneksi', connected:'Terhubung.', not_set:'Isi koneksi di tab Data.', no_conn:'Tidak bisa menghubungi server.', bad_url:'URL harus berawalan https://script.google.com dan berakhiran /exec.', cached:'Menampilkan data terakhir.', refresh:'Muat ulang', sending:'Mengirim...', sent:'Tersimpan. Bukti masuk Drive dan email terkirim.', no_email:'Tersimpan, tetapi email gagal dikirim.', duplicate:'Data ini sudah tersimpan sebelumnya. Periksa di Riwayat.', retry:'Isian tidak hilang; tekan Simpan lagi.', imp_title:'Impor data lama', imp_desc:'Pilih data_awal_kpr.json atau file backup versi sebelumnya. Tidak mengirim email.', nav_data:'Pengaturan', nav_input:'Input', nav_history:'Riwayat', type:'Tipe', bank_title:'Rekening Penerima', code:'Kode', acc:'No Rek', name:'Nama',
     date:'Tanggal Bayar', method:'Metode Pembayaran', select_method:'Pilih Metode', amount:'Nominal (IDR)', proof:'Bukti Pembayaran', submit:'Simpan Pembayaran',
     history:'Riwayat Pembayaran', total:'Total Seluruh Pembayaran', progress:'Progress Cicilan (20 Tahun)', months:'Bulan', remaining:'Sisa', all_months:'Semua Bulan', all_years:'Semua Tahun',
-    print:'Cetak', view:'Lihat Bukti', link:'Buka Link', del:'Hapus', none:'Tidak ada data.', sending:'Mengirim...', sent:'Tersimpan, bukti sudah terkirim ke Drive.', not_sent:'Tersimpan di HP, tetapi pengiriman ke Drive belum terkonfirmasi. Cek email/Drive; kalau belum ada, tekan Kirim ulang di Riwayat.', pending:'Belum terkirim', resend:'Kirim ulang', confirm_resend:'Pastikan email/file di Drive memang belum ada, supaya tidak dobel. Kirim sekarang?', confirm_del:'Hapus data ini?',
+    print:'Cetak', view:'Lihat Bukti', link:'Buka Link', del:'Hapus', none:'Tidak ada data.', not_sent:'Tersimpan di HP, tetapi pengiriman ke Drive belum terkonfirmasi. Cek email/Drive; kalau belum ada, tekan Kirim ulang di Riwayat.', pending:'Belum terkirim', resend:'Kirim ulang', confirm_resend:'Pastikan email/file di Drive memang belum ada, supaya tidak dobel. Kirim sekarang?', confirm_del:'Hapus data ini?',
     edit_title:'Edit Pembayaran', replace_proof:'Ganti bukti (opsional)', cancel:'Batal', save:'Simpan', download:'Unduh gambar',
     backup_title:'Backup & Restore', backup_desc:'Data hanya ada di HP ini. Backup rutin, lalu simpan filenya di tempat lain (Google Drive, laptop).', backup_btn:'Unduh Backup', restore:'Restore dari file backup', last:'Backup terakhir', never:'Belum pernah backup.',
     cloud_title:'Impor dari Appwrite (sekali saja)', cloud_desc:'Perlu internet dan project Appwrite masih aktif. Pakai akun login portal lama. Password tidak disimpan.', code2fa:'Kode 2FA (jika aktif)', cloud_btn:'Mulai Impor',
     xlsx_title:'Impor dari Excel lama', xlsx_desc:'Cadangan jika Appwrite tidak bisa diakses. Gambar bukti tidak ikut, hanya link-nya.', added:'data ditambahkan', skipped:'sudah ada', failed_img:'gambar gagal diunduh (link disimpan)', bad_file:'File tidak dikenali.', working:'Memproses...', need_code:'Masukkan kode 2FA lalu coba lagi.', full:'Gagal menyimpan: ' },
-  en: { nav_input:'Input', nav_history:'History', nav_data:'Data', type:'Type', bank_title:'Receiver Account', code:'Code', acc:'Acc No', name:'Name',
+  en: { set_title:'Google Sheets Connection', key:'Access key', connect:'Save & Test', connected:'Connected.', not_set:'Set up the connection in Settings.', no_conn:'Cannot reach the server.', bad_url:'URL must start with https://script.google.com and end with /exec.', cached:'Showing last loaded data.', refresh:'Refresh', sending:'Sending...', sent:'Saved. Receipt is in Drive and email sent.', no_email:'Saved, but the email failed.', duplicate:'Already saved earlier. Check History.', retry:'Your input is kept; tap Save again.', imp_title:'Import old data', imp_desc:'Choose data_awal_kpr.json or a previous backup file. No email is sent.', nav_data:'Settings', nav_input:'Input', nav_history:'History', type:'Type', bank_title:'Receiver Account', code:'Code', acc:'Acc No', name:'Name',
     date:'Payment Date', method:'Payment Method', select_method:'Select Method', amount:'Amount (IDR)', proof:'Proof of Payment', submit:'Save Payment',
     history:'Payment History', total:'Grand Total Amount', progress:'Installment Progress (20 Years)', months:'Months', remaining:'Remaining', all_months:'All Months', all_years:'All Years',
-    print:'Print', view:'View Receipt', link:'Open Link', del:'Delete', none:'No records.', sending:'Sending...', sent:'Saved, receipt sent to Drive.', not_sent:'Saved on this phone, but the Drive upload is not confirmed. Check email/Drive; if missing, tap Resend in History.', pending:'Not sent', resend:'Resend', confirm_resend:'Make sure the email/Drive file is really missing, to avoid duplicates. Send now?', confirm_del:'Delete record?',
+    print:'Print', view:'View Receipt', link:'Open Link', del:'Delete', none:'No records.', not_sent:'Saved on this phone, but the Drive upload is not confirmed. Check email/Drive; if missing, tap Resend in History.', pending:'Not sent', resend:'Resend', confirm_resend:'Make sure the email/Drive file is really missing, to avoid duplicates. Send now?', confirm_del:'Delete record?',
     edit_title:'Edit Payment', replace_proof:'Replace receipt (optional)', cancel:'Cancel', save:'Save', download:'Download image',
     backup_title:'Backup & Restore', backup_desc:'Data lives only on this phone. Back up regularly and keep the file elsewhere (Google Drive, laptop).', backup_btn:'Download Backup', restore:'Restore from backup file', last:'Last backup', never:'Never backed up.',
     cloud_title:'Import from Appwrite (one time)', cloud_desc:'Needs internet and an active Appwrite project. Use your old portal login. The password is not stored.', code2fa:'2FA code (if enabled)', cloud_btn:'Start Import',
@@ -164,44 +157,40 @@ const T = {
 };
 
 const $ = id => document.getElementById(id);
-let lang = localStorage.getItem('lang') || 'id';
+let lang = 'id';
+try { lang = localStorage.getItem('lang') || 'id'; } catch {}
 let all = [];
 const t = k => T[lang][k];
 
-// Apps Script yang sama dengan portal lama: simpan bukti ke Drive + kirim email.
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby3OT_Y5VmlA2Sx7n1E4AaZaTEO_nD3MI1xK-_B-V8Y1laOupqT9SjtoPI8YtjOsM6BlA/exec';
-
-// ---------- IndexedDB ----------
-const dbReady = new Promise((res, rej) => {
-  const r = indexedDB.open('portal-kpr', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('pembayaran', { keyPath: 'id' });
-  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-});
-async function tx(mode, fn) {
-  const db = await dbReady;
-  return new Promise((res, rej) => {
-    const tr = db.transaction('pembayaran', mode);
-    const req = fn(tr.objectStore('pembayaran'));
-    tr.oncomplete = () => res(req && req.result);
-    tr.onerror = tr.onabort = () => rej(tr.error);
-  });
+// ---------- Server (Google Apps Script) ----------
+// URL dan kunci disimpan di HP, tidak ditulis di kode yang publik.
+const store = {
+  get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+};
+async function api(action, payload = {}, cfg) {
+  const url = cfg?.url ?? store.get('apiUrl'), kunci = cfg?.kunci ?? store.get('apiKey');
+  if (!url || !kunci) throw new Error(t('not_set'));
+  let out;
+  try {
+    const res = await fetch(url, { method: 'POST', body: JSON.stringify({ ...payload, action, kunci }), signal: AbortSignal.timeout(90000) });
+    out = await res.json();
+  } catch { throw new Error(t('no_conn')); }
+  if (!out.ok) throw new Error(out.error || t('no_conn'));
+  return out;
 }
-const getAll = () => tx('readonly', s => s.getAll());
-const put = rec => tx('readwrite', s => s.put(rec));
-const remove = id => tx('readwrite', s => s.delete(id));
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 // ---------- Util ----------
 const rupiah = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(n);
 const tgl = s => s.split('-').reverse().join('/');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 function jumlahCicilan(r) {
   let per = JADWAL_CICILAN[0].nominal;
   for (const j of JADWAL_CICILAN) if (r.tanggal >= j.mulai) per = j.nominal;
   return Math.max(1, Math.floor(r.nominal / per + 0.05));
 }
-// Perkecil foto agar penyimpanan HP dan file backup tetap ringan.
 async function compress(file) {
   try {
     const bmp = await createImageBitmap(file);
@@ -213,10 +202,10 @@ async function compress(file) {
     return out && out.size < file.size ? out : file;
   } catch { return file; }
 }
-function download(blob, name) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+const toDataUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
+async function toFile(blob) {
+  const small = await compress(blob);
+  return { mimeType: small.type || 'image/jpeg', base64: (await toDataUrl(small)).split(',')[1] };
 }
 
 // ---------- Tampilan ----------
@@ -238,16 +227,16 @@ function renderList() {
   const rows = all.filter(r => (!m || r.tanggal.slice(5, 7) === m) && (!y || r.tanggal.slice(0, 4) === y));
   $('list').innerHTML = rows.length ? rows.map(r => `
     <div class="item" data-id="${esc(r.id)}">
-      <div class="top"><span>${esc(tgl(r.tanggal))}<br><span class="muted">${esc(r.metode)}${r.pending ? ` · <b style="color:#dc2626">${t('pending')}</b>` : ''}</span></span>
+      <div class="top"><span>${esc(tgl(r.tanggal))}<br><span class="muted">${esc(r.metode)}</span></span>
         <b>${rupiah(r.nominal)}${jumlahCicilan(r) > 1 ? ` (${jumlahCicilan(r)}x)` : ''}</b></div>
       <div class="row no-print">
-        ${r.proof ? `<button class="small" data-act="view">${t('view')}</button>` : ''}
+        ${/^https:\/\/drive\.google\.com\//.test(r.url) ? `<button class="small" data-act="view">${t('view')}</button>` : ''}
         ${safeUrl(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${t('link')}</a>` : ''}
-        ${r.pending && r.proof ? `<button class="green small" data-act="send">${t('resend')}</button>` : ''}
         <button class="orange small" data-act="edit">Edit</button><button class="red small" data-act="del">${t('del')}</button>
       </div>
     </div>`).join('') : `<div class="muted">${t('none')}</div>`;
 }
+let syncError = '';
 function render() {
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
   document.documentElement.lang = lang;
@@ -255,79 +244,58 @@ function render() {
   const n = all.reduce((a, r) => a + jumlahCicilan(r), 0);
   $('progress').textContent = `${n} / ${TENOR} ${t('months')}`;
   $('remaining').textContent = `${t('remaining')}: ${Math.max(0, TENOR - n)} ${t('months')}`;
-  const last = localStorage.getItem('lastBackup');
-  $('lastBackup').textContent = last ? `${t('last')}: ${new Date(last).toLocaleString(lang === 'id' ? 'id-ID' : 'en-GB')}` : t('never');
+  $('sync').textContent = syncError ? `${syncError} ${t('cached')}` : '';
   fillFilters(); renderList();
 }
-async function reload() { all = (await getAll()).sort((a, b) => b.tanggal.localeCompare(a.tanggal)); render(); }
-
-// ---------- Kirim ke Google Drive + email ----------
-const sending = new Set();
-async function sendToDrive(rec) {
-  if (sending.has(rec.id)) return false;
-  sending.add(rec.id);
+const sortData = d => d.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+async function reload() {
   try {
-    const type = rec.proof.type || 'image/jpeg';
-    const res = await fetch(GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      signal: AbortSignal.timeout(60000),
-      body: JSON.stringify({
-        base64: (await toDataUrl(rec.proof)).split(',')[1],
-        fileName: `receipt_${Date.now()}.${(type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')}`,
-        mimeType: type, tanggal: rec.tanggal, metode: rec.metode, nominal: String(rec.nominal)
-      })
-    });
-    const text = (await res.text()).trim();
-    let url = '';
-    try { const j = JSON.parse(text); url = j.url || j.link || j.fileUrl || ''; }
-    catch { if (/^https?:\/\/\S+$/.test(text)) url = text; }
-    if (!res.ok || !safeUrl(url)) return false;
-    // Baca ulang: data bisa saja diedit atau dihapus selama pengiriman.
-    const now = (await getAll()).find(r => r.id === rec.id);
-    if (now) await put({ ...now, url, pending: false });
-    return true;
-  } catch (err) { console.error(err); return false; }
-  finally { sending.delete(rec.id); }
+    all = sortData((await api('list')).data);
+    store.set('cache', JSON.stringify(all)); syncError = '';
+  } catch (err) { syncError = err.message; }
+  render();
 }
 
 // ---------- Tambah / edit / hapus ----------
+// ID dipertahankan sampai berhasil, jadi menekan Simpan lagi tidak membuat data dobel.
+let draftId = newId();
 $('form').onsubmit = async e => {
   e.preventDefault();
-  $('submitBtn').disabled = true;
+  $('submitBtn').disabled = true; $('submitBtn').textContent = t('sending');
   try {
-    const rec = { id: newId(), tanggal: $('tanggal').value, metode: $('metode').value, nominal: Math.round(Number($('nominal').value)), proof: await compress($('bukti').files[0]), url: '', pending: true };
-    // Simpan di HP dulu supaya tidak hilang kalau pengiriman gagal.
-    await put(rec);
-    e.target.reset(); $('submitBtn').textContent = t('sending');
-    const ok = await sendToDrive(rec);
-    await reload(); showView('history'); alert(t(ok ? 'sent' : 'not_sent'));
-  } catch (err) { alert(t('full') + (err?.message || err)); }
+    const out = await api('add', { data: { id: draftId, tanggal: $('tanggal').value, metode: $('metode').value, nominal: Number($('nominal').value) }, file: await toFile($('bukti').files[0]) });
+    draftId = newId(); e.target.reset(); await reload(); showView('history');
+    alert(t(out.duplicate ? 'duplicate' : out.emailSent ? 'sent' : 'no_email'));
+  } catch (err) { alert(err.message + ' ' + t('retry')); }
   finally { $('submitBtn').disabled = false; $('submitBtn').textContent = t('submit'); }
 };
-let editing, proofUrl;
+let editing;
 $('list').onclick = async e => {
-  const act = e.target.dataset.act; if (!act) return;
-  const r = all.find(x => x.id === e.target.closest('.item').dataset.id);
-  if (act === 'send') {
-    if (!confirm(t('confirm_resend'))) return;
-    e.target.disabled = true; e.target.textContent = t('sending');
-    const ok = await sendToDrive(r);
-    await reload(); alert(t(ok ? 'sent' : 'not_sent'));
-  }
-  if (act === 'del') { if (confirm(t('confirm_del'))) { await remove(r.id); reload(); } }
-  if (act === 'edit') { editing = r; $('editForm').reset(); $('eDate').value = r.tanggal; $('eMethod').value = r.metode; $('eAmount').value = r.nominal; $('editDlg').showModal(); }
-  if (act === 'view') {
-    URL.revokeObjectURL(proofUrl); proofUrl = URL.createObjectURL(r.proof);
-    $('proofImg').src = proofUrl; $('proofSave').href = proofUrl; $('proofSave').download = `bukti_${r.tanggal}.jpg`; $('proofSave').textContent = t('download'); $('proofDlg').showModal();
-  }
+  const btn = e.target.closest('button'); if (!btn) return;
+  const act = btn.dataset.act;
+  const r = all.find(x => x.id === btn.closest('.item').dataset.id);
+  if (act === 'edit') { editing = r; $('editForm').reset(); $('eDate').value = r.tanggal; $('eMethod').value = r.metode; $('eAmount').value = r.nominal; $('editDlg').showModal(); return; }
+  if (act === 'del' && !confirm(t('confirm_del'))) return;
+  btn.disabled = true;
+  try {
+    if (act === 'del') { await api('remove', { id: r.id }); await reload(); }
+    if (act === 'view') {
+      const f = await api('proof', { id: r.id });
+      const src = `data:${f.mimeType};base64,${f.base64}`;
+      $('proofImg').src = src; $('proofSave').href = src; $('proofSave').download = `bukti_${r.tanggal}.jpg`; $('proofSave').textContent = t('download'); $('proofDlg').showModal();
+    }
+  } catch (err) { alert(err.message); }
+  btn.disabled = false;
 };
 $('editForm').onsubmit = async e => {
   e.preventDefault();
-  const f = $('eProof').files[0];
+  const save = $('eSave'); save.disabled = true;
   try {
-    await put({ ...editing, tanggal: $('eDate').value, metode: $('eMethod').value, nominal: Math.round(Number($('eAmount').value)), proof: f ? await compress(f) : editing.proof });
-    $('editDlg').close(); reload();
-  } catch (err) { alert(t('full') + (err?.message || err)); }
+    const f = $('eProof').files[0];
+    await api('edit', { data: { id: editing.id, tanggal: $('eDate').value, metode: $('eMethod').value, nominal: Number($('eAmount').value) }, file: f ? await toFile(f) : null });
+    $('editDlg').close(); await reload();
+  } catch (err) { alert(err.message); }
+  save.disabled = false;
 };
 $('eCancel').onclick = () => $('editDlg').close();
 $('proofClose').onclick = () => $('proofDlg').close();
@@ -346,112 +314,51 @@ $('pdf').onclick = () => {
 };
 $('print').onclick = () => window.print();
 
-// ---------- Backup, restore, impor ----------
-const toDataUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
-$('backup').onclick = async () => {
-  const records = await Promise.all((await getAll()).map(async r => ({ ...r, proof: r.proof ? await toDataUrl(r.proof) : null })));
-  const now = new Date();
-  download(new Blob([JSON.stringify({ app: 'portal-kpr', version: 1, records })], { type: 'application/json' }), `backup_kpr_${now.toLocaleDateString('en-CA')}.json`);
-  localStorage.setItem('lastBackup', now.toISOString()); render();
-};
-// Tidak menimpa data yang sudah ada: cocokkan ID, atau tanggal+metode+nominal+link.
-async function merge(records) {
-  const have = await getAll();
-  const key = r => [r.tanggal, r.metode, r.nominal, r.url || ''].join('|');
-  const ids = new Set(have.map(r => r.id)), keys = new Set(have.filter(r => r.url).map(key));
-  let added = 0, skipped = 0;
-  for (const r of records) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal) || !Number.isFinite(r.nominal)) throw new Error(t('bad_file'));
-    if (ids.has(r.id) || (r.url && keys.has(key(r)))) { skipped++; continue; }
-    await put(r); ids.add(r.id); added++;
-  }
-  await reload();
-  return `${added} ${t('added')}, ${skipped} ${t('skipped')}.`;
-}
-$('restore').onchange = async e => {
+// ---------- Pengaturan & impor ----------
+$('settings').onsubmit = async e => {
+  e.preventDefault();
+  const cfg = { url: $('apiUrl').value.trim(), kunci: $('apiKey').value };
+  $('setStatus').textContent = t('working');
   try {
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(cfg.url)) throw new Error(t('bad_url'));
+    await api('list', {}, cfg);
+    store.set('apiUrl', cfg.url); store.set('apiKey', cfg.kunci);
+    await reload(); $('setStatus').textContent = t('connected');
+  } catch (err) { $('setStatus').textContent = err.message; }
+};
+$('restore').onchange = async e => {
+  const status = $('impStatus');
+  try {
+    status.textContent = t('working');
     const data = JSON.parse(await e.target.files[0].text());
     if (data.app !== 'portal-kpr' || !Array.isArray(data.records)) throw new Error(t('bad_file'));
-    const records = await Promise.all(data.records.map(async r => ({ ...r,
-      proof: /^data:/.test(r.proof || '') ? await (await fetch(r.proof)).blob() : null })));
-    alert(await merge(records));
-  } catch (err) { alert(err.message); }
+    // Data tanpa foto dikirim sekaligus; yang ada fotonya satu per satu.
+    const plain = [], photos = [];
+    for (const r of data.records) (/^data:/.test(r.proof || '') && !/^https:\/\/drive\.google\.com\//.test(r.url || '') ? photos : plain).push(r);
+    let added = 0, skipped = 0;
+    const send = async records => { const o = await api('importData', { records }); added += o.added; skipped += o.skipped; };
+    if (plain.length) await send(plain.map(({ proof, pending, ...r }) => r));
+    for (const [i, { proof, ...r }] of photos.entries()) {
+      status.textContent = `${t('working')} ${i + 1}/${photos.length}`;
+      await send([{ ...r, file: await toFile(await (await fetch(proof)).blob()) }]);
+    }
+    await reload(); status.textContent = `${added} ${t('added')}, ${skipped} ${t('skipped')}.`;
+  } catch (err) { status.textContent = err.message; }
   e.target.value = '';
-};
-$('xlsxFile').onchange = async e => {
-  try {
-    const wb = XLSX.read(await e.target.files[0].arrayBuffer());
-    const records = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]).map(x => {
-      const tanggal = String(x['Tanggal Pembayaran'] || '').split('/').reverse().join('-');
-      const metode = x['Metode Pembayaran'], nominal = Number(x['Nominal (IDR)']), url = x['Link Bukti'] || '';
-      return { id: url ? 'x-' + [tanggal, nominal, url].join('-') : newId(), tanggal, metode, nominal, url, proof: null };
-    });
-    if (!records.length) throw new Error(t('bad_file'));
-    alert(await merge(records));
-  } catch (err) { alert(err.message); }
-  e.target.value = '';
-};
-
-const AW = { endpoint: 'https://sgp.cloud.appwrite.io/v1', project: '6a13b3dc00064ce155ef', db: '6a13b4070009849eaeb6', col: 'riwayat_pembayaran' };
-$('cloud').onsubmit = async e => {
-  e.preventDefault();
-  const status = $('cStatus'); $('cBtn').disabled = true; status.textContent = t('working');
-  let account;
-  try {
-    const { Client, Databases, Account, Query } = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.0/+esm');
-    const client = new Client().setEndpoint(AW.endpoint).setProject(AW.project);
-    account = new Account(client);
-    const databases = new Databases(client);
-    try { await account.createEmailPasswordSession($('cEmail').value, $('cPass').value); }
-    catch (err) { if (err.type !== 'user_session_already_exists' && err.type !== 'user_more_factors_required') throw err; }
-    try { await account.get(); }
-    catch (err) {
-      if (err.type !== 'user_more_factors_required') throw err;
-      if ($('cCode').value.length !== 6) throw new Error(t('need_code'));
-      const ch = await account.createMfaChallenge('totp');
-      await account.updateMfaChallenge(ch.$id, $('cCode').value);
-    }
-    // Ambil SEMUA dokumen (default Appwrite hanya 25 per permintaan).
-    const docs = []; let cursor;
-    while (true) {
-      const q = [Query.limit(100), ...(cursor ? [Query.cursorAfter(cursor)] : [])];
-      const page = (await databases.listDocuments(AW.db, AW.col, q)).documents;
-      docs.push(...page);
-      if (page.length < 100) break;
-      cursor = page[page.length - 1].$id;
-    }
-    const records = []; let failed = 0;
-    for (const [i, d] of docs.entries()) {
-      status.textContent = `${t('working')} ${i + 1}/${docs.length}`;
-      const url = d.bukti_pembayaran_url || '';
-      let proof = null;
-      if (url.startsWith(AW.endpoint)) {
-        try {
-          const res = await fetch(url, { credentials: 'include', headers: { 'X-Fallback-Cookies': localStorage.getItem('cookieFallback') || '' } });
-          if (!res.ok) throw new Error(res.status);
-          proof = await res.blob();
-        } catch { failed++; }
-      }
-      records.push({ id: d.$id, tanggal: String(d.tanggal_pembayaran).slice(0, 10), metode: d.metode_pembayaran, nominal: Number(d.nominal_pembayaran), url, proof });
-    }
-    status.textContent = await merge(records) + (failed ? ` ${failed} ${t('failed_img')}.` : '');
-  } catch (err) { status.textContent = 'Error: ' + err.message; }
-  finally {
-    try { await account?.deleteSession('current'); } catch {}
-    localStorage.removeItem('cookieFallback');
-    $('cPass').value = ''; $('cCode').value = ''; $('cBtn').disabled = false;
-  }
 };
 
 // ---------- Mulai ----------
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(b.dataset.view));
 $('lang').value = lang;
-$('lang').onchange = e => { lang = e.target.value; localStorage.setItem('lang', lang); render(); };
+$('lang').onchange = e => { lang = e.target.value; store.set('lang', lang); render(); };
 $('fMonth').onchange = $('fYear').onchange = renderList;
 $('resetFilter').onclick = () => { $('fMonth').value = ''; $('fYear').value = ''; renderList(); };
-showView('form');
-reload().catch(err => alert(err.message));
-navigator.storage?.persist?.();
+$('refresh').onclick = reload;
+$('apiUrl').value = store.get('apiUrl'); $('apiKey').value = store.get('apiKey');
+try { all = JSON.parse(store.get('cache') || '[]'); } catch {}
+render();
+if (store.get('apiUrl')) { showView('form'); reload(); } else showView('data');
+document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('apiUrl')) reload(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
