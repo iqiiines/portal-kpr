@@ -301,6 +301,7 @@ $('form').onsubmit = async e => {
     e.target.reset(); $('submitBtn').textContent = t('sending');
     const ok = await sendToDrive(rec);
     await reload(); showView('history'); alert(t(ok ? 'sent' : 'not_sent'));
+    await saveToPhone();
   } catch (err) { alert(t('full') + (err?.message || err)); }
   finally { $('submitBtn').disabled = false; $('submitBtn').textContent = t('submit'); }
 };
@@ -314,7 +315,7 @@ $('list').onclick = async e => {
     const ok = await sendToDrive(r);
     await reload(); alert(t(ok ? 'sent' : 'not_sent'));
   }
-  if (act === 'del') { if (confirm(t('confirm_del'))) { await remove(r.id); reload(); } }
+  if (act === 'del') { if (confirm(t('confirm_del'))) { await remove(r.id); await reload(); await saveToPhone(); } }
   if (act === 'edit') { editing = r; $('editForm').reset(); $('eDate').value = r.tanggal; $('eMethod').value = r.metode; $('eAmount').value = r.nominal; $('editDlg').showModal(); }
   if (act === 'view') {
     URL.revokeObjectURL(proofUrl); proofUrl = URL.createObjectURL(r.proof);
@@ -326,18 +327,18 @@ $('editForm').onsubmit = async e => {
   const f = $('eProof').files[0];
   try {
     await put({ ...editing, tanggal: $('eDate').value, metode: $('eMethod').value, nominal: Math.round(Number($('eAmount').value)), proof: f ? await compress(f) : editing.proof });
-    $('editDlg').close(); reload();
+    $('editDlg').close(); await reload(); await saveToPhone();
   } catch (err) { alert(t('full') + (err?.message || err)); }
 };
 $('eCancel').onclick = () => $('editDlg').close();
 $('proofClose').onclick = () => $('proofDlg').close();
 
 // ---------- Ekspor ----------
-$('excel').onclick = () => {
-  if (!all.length) return alert(t('none'));
+function saveExcel(name) {
   const ws = XLSX.utils.json_to_sheet(all.map((r, i) => ({ 'No': i + 1, 'Tanggal Pembayaran': tgl(r.tanggal), 'Metode Pembayaran': r.metode, 'Nominal (IDR)': r.nominal, 'Link Bukti': r.url || '' })));
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Riwayat Pembayaran'); XLSX.writeFile(wb, 'Riwayat_Pembayaran_KPR.xlsx');
-};
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Riwayat Pembayaran'); XLSX.writeFile(wb, name);
+}
+$('excel').onclick = () => all.length ? saveExcel('Riwayat_Pembayaran_KPR.xlsx') : alert(t('none'));
 $('pdf').onclick = () => {
   if (!all.length) return alert(t('none'));
   const doc = new window.jspdf.jsPDF(); doc.setFontSize(16); doc.text(t('history') + ' - Pesona Kahuripan 9', 14, 20);
@@ -348,12 +349,23 @@ $('print').onclick = () => window.print();
 
 // ---------- Backup, restore, impor ----------
 const toDataUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
-$('backup').onclick = async () => {
+async function saveBackup(stamp) {
   const records = await Promise.all((await getAll()).map(async r => ({ ...r, proof: r.proof ? await toDataUrl(r.proof) : null })));
   const now = new Date();
-  download(new Blob([JSON.stringify({ app: 'portal-kpr', version: 1, records })], { type: 'application/json' }), `backup_kpr_${now.toLocaleDateString('en-CA')}.json`);
+  download(new Blob([JSON.stringify({ app: 'portal-kpr', version: 1, records })], { type: 'application/json' }), `backup_kpr_${stamp || fileStamp()}.json`);
   localStorage.setItem('lastBackup', now.toISOString()); render();
-};
+}
+$('backup').onclick = () => saveBackup();
+function fileStamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+// Salinan otomatis ke folder Download setiap kali data berubah.
+async function saveToPhone() {
+  const stamp = fileStamp();
+  try { await saveBackup(stamp); } catch (err) { alert(t('full') + (err?.message || err)); return; }
+  try { if (all.length) saveExcel(`Riwayat_KPR_${stamp}.xlsx`); } catch (err) { console.error(err); }
+}
 // Tidak menimpa data yang sudah ada: cocokkan ID, atau tanggal+metode+nominal+link.
 async function merge(records) {
   const have = await getAll();
